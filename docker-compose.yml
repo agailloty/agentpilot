@@ -1,0 +1,18 @@
+services:
+  agentpilot:
+    image: ghcr.io/agailloty/agentpilot-server:${AGENTPILOT_VERSION:-latest}
+    container_name: agentpilot-server
+    restart: unless-stopped
+    ports:
+      # Security rail: never bind 0.0.0.0 on the host.
+      # Keep 127.0.0.1 for local testing, or set AGENTPILOT_BIND_IP to your Tailscale/LAN IP.
+      - "${AGENTPILOT_BIND_IP:-127.0.0.1}:${AGENTPILOT_PORT:-8080}:8080"
+    volumes:
+      - agentpilot_data:/data
+    environment:
+      AGENTPILOT_TOKENS: "mobile:mobile:${MOBILE_TOKEN:?Set MOBILE_TOKEN in .env},runner:runner:${RUNNER_TOKEN:?Set RUNNER_TOKEN in .env}"
+      AGENTPILOT_NTFY_URL: "${AGENTPILOT_NTFY_URL:-}"
+      AGENTPILOT_NTFY_TOPIC: "${AGENTPILOT_NTFY_TOPIC:-}"
+
+volumes:
+  agentpilot_data:
